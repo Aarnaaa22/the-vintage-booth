@@ -1,11 +1,24 @@
 import { ArrowRight, Camera, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { TOTAL_SHOTS } from '../data/frames';
+import { SUPPORTED_PHOTO_COUNTS, TOTAL_SHOTS } from '../data/frames';
 
-export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) {
+function hasLiveVideoTrack(stream) {
+  if (!stream || !stream.active) return false;
+  const tracks = stream.getVideoTracks();
+  return tracks.length > 0 && tracks.some((t) => t.readyState === 'live');
+}
+
+export default function CameraScreen({
+  photoCount = TOTAL_SHOTS,
+  onChangePhotoCount,
+  initialPhotos = [],
+  onCaptureComplete,
+}) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
+  const requestIdRef = useRef(0);
   const captureCanvasRef = useRef(null);
+  const snappedIndexRef = useRef(-1);
 
   const [cameraStatus, setCameraStatus] = useState('requesting'); // 'requesting' | 'ready' | 'error'
   const [cameraError, setCameraError] = useState('');
@@ -15,14 +28,29 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
   const [capturedPhotos, setCapturedPhotos] = useState(initialPhotos);
 
   const stopCamera = useCallback(() => {
+    requestIdRef.current += 1;
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
   }, []);
 
   const startCamera = useCallback(async () => {
+    // Reuse an already live camera stream rather than opening a duplicate stream
+    if (hasLiveVideoTrack(streamRef.current)) {
+      if (videoRef.current && videoRef.current.srcObject !== streamRef.current) {
+        videoRef.current.srcObject = streamRef.current;
+      }
+      setCameraStatus('ready');
+      setCameraError('');
+      return;
+    }
+
     stopCamera();
+    const currentRequestId = ++requestIdRef.current;
     setCameraStatus('requesting');
     setCameraError('');
 
@@ -44,12 +72,19 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
         audio: false,
       });
 
+      // Discard stale stream if component unmounted or a newer request superseded it
+      if (currentRequestId !== requestIdRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
       }
       setCameraStatus('ready');
     } catch (err) {
+      if (currentRequestId !== requestIdRef.current) return;
       setCameraStatus('error');
       if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
         setCameraError(
@@ -71,7 +106,9 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
   // Attach stream if videoRef mounts after stream resolves
   useEffect(() => {
     if (cameraStatus === 'ready' && videoRef.current && streamRef.current) {
-      videoRef.current.srcObject = streamRef.current;
+      if (videoRef.current.srcObject !== streamRef.current) {
+        videoRef.current.srcObject = streamRef.current;
+      }
     }
   }, [cameraStatus]);
 
@@ -98,14 +135,14 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
     return canvas.toDataURL('image/jpeg', 0.92);
   }, []);
 
-  // Countdown and 4-shot capture sequence
+  // Countdown and sequential capture for 4-photo or 8-photo sessions
   useEffect(() => {
     if (!isCapturing) return undefined;
 
-    if (capturedPhotos.length >= TOTAL_SHOTS) {
+    if (capturedPhotos.length >= photoCount) {
       const doneTimer = setTimeout(() => {
         stopCamera();
-        onCaptureComplete(capturedPhotos);
+        onCaptureComplete(capturedPhotos.slice(0, photoCount));
       }, 700);
       return () => clearTimeout(doneTimer);
     }
@@ -122,22 +159,31 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
       return () => clearTimeout(tickTimer);
     }
 
-    // countdown === 0: fire shutter and capture photo
-    setFlashKey((k) => k + 1);
-    const shot = snapPhoto();
+    // countdown === 0: fire shutter once per pose index
+    const currentIndex = capturedPhotos.length;
+    if (snappedIndexRef.current !== currentIndex) {
+      snappedIndexRef.current = currentIndex;
+      setFlashKey((k) => k + 1);
+      const shot = snapPhoto();
 
-    const settleTimer = setTimeout(() => {
-      if (shot) {
-        setCapturedPhotos((prev) => [...prev, shot]);
-      }
-      setCountdown(capturedPhotos.length + 1 < TOTAL_SHOTS ? 3 : null);
-    }, 450);
+      const settleTimer = setTimeout(() => {
+        if (shot) {
+          setCapturedPhotos((prev) =>
+            prev.length === currentIndex ? [...prev, shot] : prev,
+          );
+        }
+        setCountdown(currentIndex + 1 < photoCount ? 3 : null);
+      }, 450);
 
-    return () => clearTimeout(settleTimer);
+      return () => clearTimeout(settleTimer);
+    }
+
+    return undefined;
   }, [
     isCapturing,
     countdown,
     capturedPhotos,
+    photoCount,
     snapPhoto,
     stopCamera,
     onCaptureComplete,
@@ -145,9 +191,17 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
 
   const handleStartSequence = () => {
     if (cameraStatus !== 'ready' || isCapturing) return;
+    snappedIndexRef.current = -1;
     setCapturedPhotos([]);
     setCountdown(3);
     setIsCapturing(true);
+  };
+
+  const handlePhotoCountChange = (count) => {
+    if (isCapturing || count === photoCount) return;
+    snappedIndexRef.current = -1;
+    setCapturedPhotos([]);
+    onChangePhotoCount?.(count);
   };
 
   return (
@@ -159,7 +213,7 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
             The Vintage Booth
           </span>
           <span className="font-mono text-xs tracking-[0.18em] text-[#A58B70] uppercase">
-            Pose {Math.min(capturedPhotos.length, TOTAL_SHOTS)} / {TOTAL_SHOTS}
+            Pose {Math.min(capturedPhotos.length, photoCount)} / {photoCount}
           </span>
         </div>
 
@@ -217,7 +271,7 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
                     </div>
                     <span className="mt-3 rounded-full bg-[#252321]/70 px-3.5 py-1 font-mono text-[11px] tracking-[0.2em] text-[#E9DFD0] uppercase">
                       {countdown > 0
-                        ? `Pose ${capturedPhotos.length + 1} of ${TOTAL_SHOTS}`
+                        ? `Pose ${capturedPhotos.length + 1} of ${photoCount}`
                         : 'Captured'}
                     </span>
                   </div>
@@ -257,20 +311,48 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
 
               {/* Simple Booth Action Bar */}
               <div className="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
-                <p className="font-mono text-[11px] tracking-[0.14em] text-[#493C32]/80 uppercase">
-                  {isCapturing
-                    ? capturedPhotos.length >= TOTAL_SHOTS
-                      ? 'Developing your shots...'
-                      : '4 poses · 3-second countdown each'
-                    : capturedPhotos.length === TOTAL_SHOTS
-                      ? '4 photos saved · Keep or retake'
-                      : cameraStatus === 'ready'
-                        ? 'Ready when you are'
-                        : 'Waiting for webcam'}
-                </p>
+                {/* 4 Photos / 8 Photos Selector + Status */}
+                <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                  <div
+                    role="group"
+                    aria-label="Photo count"
+                    className="inline-flex rounded-full border border-[#D6C2A8] bg-[#F4EFE5]/80 p-0.5"
+                  >
+                    {SUPPORTED_PHOTO_COUNTS.map((count) => {
+                      const active = photoCount === count;
+                      return (
+                        <button
+                          key={count}
+                          type="button"
+                          disabled={isCapturing}
+                          onClick={() => handlePhotoCountChange(count)}
+                          className={`cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                            active
+                              ? 'bg-[#493C32] text-[#F4EFE5]'
+                              : 'text-[#493C32] hover:bg-[#E9DFD0]'
+                          }`}
+                        >
+                          {count} Photos
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <p className="font-mono text-[11px] tracking-[0.14em] text-[#493C32]/80 uppercase">
+                    {isCapturing
+                      ? capturedPhotos.length >= photoCount
+                        ? 'Developing your shots...'
+                        : `${photoCount} poses · 3s each`
+                      : capturedPhotos.length === photoCount
+                        ? `${photoCount} photos saved`
+                        : cameraStatus === 'ready'
+                          ? 'Ready'
+                          : 'Waiting for webcam'}
+                  </p>
+                </div>
 
                 <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
-                  {!isCapturing && capturedPhotos.length === TOTAL_SHOTS && (
+                  {!isCapturing && capturedPhotos.length === photoCount && (
                     <button
                       type="button"
                       onClick={() => {
@@ -293,8 +375,8 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
                     <Camera className="h-4 w-4" />
                     <span>
                       {isCapturing
-                        ? `Capturing (${capturedPhotos.length}/${TOTAL_SHOTS})`
-                        : capturedPhotos.length === TOTAL_SHOTS
+                        ? `Capturing (${capturedPhotos.length}/${photoCount})`
+                        : capturedPhotos.length === photoCount
                           ? 'Retake Photos'
                           : 'Take Photos'}
                     </span>
@@ -304,7 +386,7 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
             </div>
           </div>
 
-          {/* Right Column: 4 Captured Photo Progress Slots */}
+          {/* Right Column: Captured Photo Progress Slots */}
           <div className="lg:col-span-3">
             <div className="rounded-sm border border-[#D6C2A8] bg-[#E9DFD0]/55 p-3.5">
               <div className="mb-3 flex items-center justify-between border-b border-[#D6C2A8] pb-2">
@@ -312,12 +394,18 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
                   Captured Frames
                 </span>
                 <span className="font-mono text-[10px] text-[#A58B70]">
-                  {capturedPhotos.length}/{TOTAL_SHOTS}
+                  {capturedPhotos.length}/{photoCount}
                 </span>
               </div>
 
-              <div className="grid grid-cols-4 gap-2.5 lg:grid-cols-1">
-                {Array.from({ length: TOTAL_SHOTS }, (_, index) => {
+              <div
+                className={`grid gap-2.5 ${
+                  photoCount > 4
+                    ? 'grid-cols-4 lg:grid-cols-2'
+                    : 'grid-cols-4 lg:grid-cols-1'
+                }`}
+              >
+                {Array.from({ length: photoCount }, (_, index) => {
                   const photoSrc = capturedPhotos[index];
                   const isActiveSlot =
                     isCapturing && index === capturedPhotos.length;
@@ -357,4 +445,3 @@ export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) 
     </main>
   );
 }
-

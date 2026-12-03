@@ -3,14 +3,16 @@ import CameraScreen from './components/CameraScreen';
 import CurtainEntrance from './components/CurtainEntrance';
 import FilmAndFrameScreen from './components/FilmAndFrameScreen';
 import FinalStripScreen from './components/FinalStripScreen';
-import { FILM_STYLES, FRAME_DESIGNS } from './data/frames';
+import { FILM_STYLES, FRAME_DESIGNS, TOTAL_SHOTS } from './data/frames';
 
 export default function App() {
   // Exact 4-screen flow: 'entrance' -> 'camera' -> 'customize' -> 'result'
   const [stage, setStage] = useState('entrance');
+  const [photoCount, setPhotoCount] = useState(TOTAL_SHOTS);
   const [capturedPhotos, setCapturedPhotos] = useState([]);
   const [selectedFilm, setSelectedFilm] = useState(FILM_STYLES[0]);
   const [selectedFrame, setSelectedFrame] = useState(FRAME_DESIGNS[0]);
+  const [sessionKey, setSessionKey] = useState(0);
 
   const handleCurtainsEntered = () => {
     setStage('camera');
@@ -32,6 +34,7 @@ export default function App() {
 
   const handleRetake = () => {
     setCapturedPhotos([]);
+    setSessionKey((k) => k + 1);
     setStage('camera');
   };
 
@@ -46,6 +49,9 @@ export default function App() {
 
       {stage === 'camera' && (
         <CameraScreen
+          key={sessionKey}
+          photoCount={photoCount}
+          onChangePhotoCount={setPhotoCount}
           initialPhotos={capturedPhotos}
           onCaptureComplete={handleCaptureComplete}
         />
