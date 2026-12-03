@@ -132,6 +132,19 @@
   animation: stripSettle 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes stripPrintEmerge {
+  0% {
+    transform: translateY(-102%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+.animate-strip-print {
+  animation: stripPrintEmerge 3.4s cubic-bezier(0.22, 0.72, 0.32, 1) forwards;
+}
+
 @keyframes stripReveal {
   0% {
     opacity: 0;
@@ -168,6 +181,7 @@
   .animate-photo-reveal,
   .animate-strip-settle,
   .animate-strip-reveal,
+  .animate-strip-print,
   .animate-screen-enter {
     animation: none !important;
     opacity: 1 !important;

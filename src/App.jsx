@@ -13,6 +13,7 @@ export default function App() {
   const [selectedFilm, setSelectedFilm] = useState(FILM_STYLES[0]);
   const [selectedFrame, setSelectedFrame] = useState(FRAME_DESIGNS[0]);
   const [sessionKey, setSessionKey] = useState(0);
+  const [printRunId, setPrintRunId] = useState(0);
 
   const handleCurtainsEntered = () => {
     setStage('camera');
@@ -29,6 +30,7 @@ export default function App() {
       setStage('camera');
       return;
     }
+    setPrintRunId((id) => id + 1);
     setStage('result');
   };
 
@@ -78,6 +80,7 @@ export default function App() {
             photos={capturedPhotos}
             selectedFrame={selectedFrame}
             selectedFilm={selectedFilm}
+            printRunId={printRunId}
             onRetake={handleRetake}
           />
         </div>
