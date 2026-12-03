@@ -1,8 +1,11 @@
 /**
  * Reusable vintage photo strip renderer displaying the user's captured photos
  * styled with the selected film filter and archival frame design.
+ * Supports both 4-photo single strips and 8-photo twin-column sheets without
+ * ever overlapping decorative details onto the photographs.
  */
 export default function PhotoStrip({ photos, frame, film }) {
+  const isEight = photos.length > 4;
   const dateLabel = new Date().toLocaleDateString('en-US', {
     month: 'short',
     day: '2-digit',
@@ -16,14 +19,46 @@ export default function PhotoStrip({ photos, frame, film }) {
         backgroundColor: frame.stripBg,
         borderColor: frame.stripBorder,
         color: frame.textColor,
+        borderRadius: `${frame.outerRadius}px`,
       }}
-      className={`relative mx-auto w-full max-w-[280px] border p-5 shadow-[0_24px_50px_-20px_rgba(37,35,33,0.38)] transition-colors duration-300 sm:max-w-[300px] sm:p-6 ${
-        frame.hasDoubleRule
-          ? 'ring-1 ring-inset ring-[#493C32]/65 ring-offset-4'
-          : ''
+      className={`relative mx-auto w-full border p-5 shadow-[0_24px_50px_-20px_rgba(37,35,33,0.38)] transition-all duration-300 sm:p-6 ${
+        isEight ? 'max-w-[440px]' : 'max-w-[288px] sm:max-w-[308px]'
       }`}
     >
-      {/* 35mm Film Sprocket Rails */}
+      {/* Scrapbook stitched border or Retro Strip inner rule (kept in outer margin) */}
+      {frame.hasDashedStitch && (
+        <div
+          aria-hidden="true"
+          style={{
+            borderColor: `${frame.accentColor}70`,
+            borderRadius: `${Math.max(frame.outerRadius - 2, 0)}px`,
+          }}
+          className="pointer-events-none absolute inset-2 border border-dashed"
+        />
+      )}
+
+      {frame.hasDoubleRule && (
+        <div
+          aria-hidden="true"
+          style={{
+            borderColor: `${frame.stripBorder}85`,
+            borderRadius: `${Math.max(frame.outerRadius - 6, 0)}px`,
+          }}
+          className="pointer-events-none absolute inset-2 border"
+        />
+      )}
+
+      {frame.hasAgedBorder && (
+        <div
+          aria-hidden="true"
+          style={{
+            borderColor: `${frame.accentColor}45`,
+          }}
+          className="pointer-events-none absolute inset-2.5 border"
+        />
+      )}
+
+      {/* 35mm Film Sprocket Rails along outer edges */}
       {frame.hasSprockets && (
         <>
           <div
@@ -39,7 +74,7 @@ export default function PhotoStrip({ photos, frame, film }) {
 
       {/* Top Studio Header */}
       <div
-        className={`mb-4 flex items-center justify-between border-b pb-2 font-mono text-[9px] tracking-[0.18em] uppercase ${
+        className={`relative z-10 mb-4 flex items-center justify-between border-b pb-2 font-mono text-[9px] tracking-[0.18em] uppercase ${
           frame.hasSprockets ? 'mx-3.5' : ''
         }`}
         style={{
@@ -47,59 +82,79 @@ export default function PhotoStrip({ photos, frame, film }) {
           color: frame.accentColor,
         }}
       >
-        <span>{frame.hasSprockets ? '35MM · K-400' : 'THE VINTAGE BOOTH'}</span>
+        <span>{frame.hasSprockets ? '35MM · ISO 400' : 'THE VINTAGE BOOTH'}</span>
         <span>{film.name}</span>
       </div>
 
-      {/* 4 Captured Photo Frames */}
-      <div className={`grid grid-cols-1 gap-3 ${frame.hasSprockets ? 'px-3.5' : ''}`}>
+      {/* Captured Photo Slots (1 col for 4 photos, 2 cols for 8 photos) */}
+      <div
+        className={`relative z-10 grid gap-3 ${
+          isEight ? 'grid-cols-2' : 'grid-cols-1'
+        } ${frame.hasSprockets ? 'px-3.5' : ''}`}
+      >
         {photos.map((photoSrc, index) => (
-          <div
-            key={index}
-            style={{
-              backgroundColor: frame.slotBg,
-              borderColor: `${frame.accentColor}55`,
-            }}
-            className="relative aspect-[4/3] w-full overflow-hidden border"
-          >
-            <img
-              src={photoSrc}
-              alt={`Photo strip frame ${index + 1}`}
-              style={{ filter: film.cssFilter }}
-              className="h-full w-full object-cover transition-[filter] duration-300"
-            />
+          <div key={index} className="flex flex-col">
+            {/* Outer Paper Mat / Mount Wrapper (keeps corners & borders outside the photo) */}
+            <div
+              style={{
+                backgroundColor: frame.matBg || 'transparent',
+                borderColor: frame.matBg ? `${frame.accentColor}45` : 'transparent',
+                borderRadius: `${frame.slotRadius}px`,
+              }}
+              className={`relative ${
+                frame.hasCornerMounts ? 'border p-1.5' : frame.matBg ? 'border p-1' : ''
+              }`}
+            >
+              {/* Scrapbook Corner Mounts positioned strictly on the outer paper mat */}
+              {frame.hasCornerMounts && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0.5 left-0.5 h-2.5 w-2.5 border-t-2 border-l-2"
+                    style={{ borderColor: frame.textColor }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0.5 right-0.5 h-2.5 w-2.5 border-t-2 border-r-2"
+                    style={{ borderColor: frame.textColor }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0.5 left-0.5 h-2.5 w-2.5 border-b-2 border-l-2"
+                    style={{ borderColor: frame.textColor }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0.5 bottom-0.5 h-2.5 w-2.5 border-r-2 border-b-2"
+                    style={{ borderColor: frame.textColor }}
+                  />
+                </>
+              )}
 
-            {/* Scrapbook Corner Mounts */}
-            {frame.hasCornerMounts && (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2"
-                  style={{ borderColor: frame.textColor }}
+              {/* Photo Aperture (4:3 consistent proportion, zero overlays) */}
+              <div
+                style={{
+                  backgroundColor: frame.slotBg,
+                  borderColor: `${frame.accentColor}60`,
+                  borderRadius: `${frame.slotRadius}px`,
+                }}
+                className="aspect-[4/3] w-full overflow-hidden border"
+              >
+                <img
+                  src={photoSrc}
+                  alt={`Photo strip frame ${index + 1}`}
+                  style={{ filter: film.cssFilter }}
+                  className="h-full w-full object-cover transition-[filter] duration-300"
                 />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2"
-                  style={{ borderColor: frame.textColor }}
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2"
-                  style={{ borderColor: frame.textColor }}
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-0 bottom-0 h-3 w-3 border-r-2 border-b-2"
-                  style={{ borderColor: frame.textColor }}
-                />
-              </>
-            )}
+              </div>
+            </div>
 
-            {/* Film Roll Frame Number */}
+            {/* 35mm Film Exposure Mark placed cleanly in the film margin below the photo */}
             {frame.hasSprockets && (
-              <span className="pointer-events-none absolute right-1.5 bottom-1 font-mono text-[9px] tracking-widest text-[#F4EFE5]/85 drop-shadow-xs">
-                {index + 1}A
-              </span>
+              <div className="mt-1 flex items-center justify-between px-0.5 font-mono text-[8px] tracking-[0.18em] text-[#B59B7E]">
+                <span>EXP {String(index + 1).padStart(2, '0')}A</span>
+                <span>▷</span>
+              </div>
             )}
           </div>
         ))}
@@ -107,7 +162,7 @@ export default function PhotoStrip({ photos, frame, film }) {
 
       {/* Bottom Studio & Date Stamp */}
       <div
-        className={`mt-4 flex items-center justify-between border-t pt-2.5 ${
+        className={`relative z-10 mt-4 flex items-center justify-between border-t pt-2.5 ${
           frame.hasSprockets ? 'mx-3.5' : ''
         }`}
         style={{ borderColor: `${frame.accentColor}45` }}
