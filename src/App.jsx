@@ -48,34 +48,39 @@ export default function App() {
       )}
 
       {stage === 'camera' && (
-        <CameraScreen
-          key={sessionKey}
-          photoCount={photoCount}
-          onChangePhotoCount={setPhotoCount}
-          initialPhotos={capturedPhotos}
-          onCaptureComplete={handleCaptureComplete}
-        />
+        <div key={`camera-${sessionKey}`} className="animate-screen-enter">
+          <CameraScreen
+            photoCount={photoCount}
+            onChangePhotoCount={setPhotoCount}
+            initialPhotos={capturedPhotos}
+            onCaptureComplete={handleCaptureComplete}
+          />
+        </div>
       )}
 
       {stage === 'customize' && capturedPhotos.length > 0 && (
-        <FilmAndFrameScreen
-          photos={capturedPhotos}
-          selectedFilm={selectedFilm}
-          onSelectFilm={setSelectedFilm}
-          selectedFrame={selectedFrame}
-          onSelectFrame={setSelectedFrame}
-          onConfirm={handleConfirmSelection}
-          onBack={() => setStage('camera')}
-        />
+        <div key="customize" className="animate-screen-enter">
+          <FilmAndFrameScreen
+            photos={capturedPhotos}
+            selectedFilm={selectedFilm}
+            onSelectFilm={setSelectedFilm}
+            selectedFrame={selectedFrame}
+            onSelectFrame={setSelectedFrame}
+            onConfirm={handleConfirmSelection}
+            onBack={() => setStage('camera')}
+          />
+        </div>
       )}
 
       {stage === 'result' && capturedPhotos.length > 0 && (
-        <FinalStripScreen
-          photos={capturedPhotos}
-          selectedFrame={selectedFrame}
-          selectedFilm={selectedFilm}
-          onRetake={handleRetake}
-        />
+        <div key="result" className="animate-screen-enter">
+          <FinalStripScreen
+            photos={capturedPhotos}
+            selectedFrame={selectedFrame}
+            selectedFilm={selectedFilm}
+            onRetake={handleRetake}
+          />
+        </div>
       )}
     </div>
   );

@@ -191,11 +191,11 @@ export default function PhotoStrip({ photos, frame, film }) {
 
         {/* Subtle creator credit */}
         <p
-          className="mt-2.5 flex items-center justify-center gap-1.5 font-serif text-[11px] italic tracking-[0.06em] opacity-80"
+          className="mt-3 flex items-center justify-center gap-2 font-serif text-xs tracking-[0.04em] opacity-90"
           style={{ color: frame.accentColor }}
         >
-          <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
-          <span>Aarna Chopdekar</span>
+          <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+          <span className="font-bold">Aarna Chopdekar</span>
         </p>
       </div>
     </div>

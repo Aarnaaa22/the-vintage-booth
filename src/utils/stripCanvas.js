@@ -425,22 +425,22 @@ export async function renderPhotoStripDataUrl({ photos, frame, film }) {
     footerLineY + 52,
   );
 
-  // Subtle creator credit with crisp vector star icon & elegant serif typography
-  const creditY = footerLineY + 98;
+  // Subtle creator credit with crisp vector star icon & bold serif typography
+  const creditY = footerLineY + 100;
   const creditText = 'Aarna Chopdekar';
-  ctx.font = 'italic 500 20px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '700 22px "Cormorant Garamond", Georgia, serif';
   const textWidth = ctx.measureText(creditText).width;
-  const starSize = 6;
-  const starGap = 10;
+  const starSize = 7;
+  const starGap = 11;
   const totalCreditWidth = starSize * 2 + starGap + textWidth;
   const creditStartX = (stripWidth - totalCreditWidth) / 2;
 
   ctx.save();
-  ctx.globalAlpha = 0.82;
+  ctx.globalAlpha = 0.9;
   drawStarIcon(
     ctx,
     creditStartX + starSize,
-    creditY - 6,
+    creditY - 7,
     starSize,
     starSize * 0.45,
     frame.accentColor,

@@ -140,7 +140,7 @@ export default function FinalStripScreen({
             type="button"
             disabled={saveState === 'saving'}
             onClick={handleSavePhoto}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#252321] bg-[#252321] px-8 py-3.5 text-xs font-medium tracking-[0.16em] text-[#F4EFE5] uppercase shadow-sm transition-colors duration-200 hover:bg-[#493C32] hover:border-[#493C32] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#252321] bg-[#252321] px-8 py-3.5 text-xs font-medium tracking-[0.16em] text-[#F4EFE5] uppercase shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#493C32] hover:border-[#493C32] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 sm:w-auto"
           >
             {saveState === 'saved' ? (
               <Check className="h-4 w-4" />
@@ -159,7 +159,7 @@ export default function FinalStripScreen({
           <button
             type="button"
             onClick={onRetake}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D6C2A8] bg-[#E9DFD0]/70 px-8 py-3.5 text-xs font-medium tracking-[0.16em] text-[#493C32] uppercase transition-colors duration-200 hover:border-[#A58B70] hover:bg-[#E9DFD0] sm:w-auto"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D6C2A8] bg-[#E9DFD0]/70 px-8 py-3.5 text-xs font-medium tracking-[0.16em] text-[#493C32] uppercase transition-all duration-200 hover:-translate-y-0.5 hover:border-[#A58B70] hover:bg-[#E9DFD0] active:scale-[0.985] sm:w-auto"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Retake</span>

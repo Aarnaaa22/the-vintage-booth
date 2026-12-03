@@ -362,7 +362,7 @@ export default function CameraScreen({
                         stopCamera();
                         onCaptureComplete(capturedPhotos);
                       }}
-                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#493C32] bg-[#F4EFE5] px-6 py-3.5 text-xs font-medium tracking-[0.14em] text-[#493C32] uppercase transition-colors hover:bg-[#E9DFD0]"
+                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#493C32] bg-[#F4EFE5] px-6 py-3.5 text-xs font-medium tracking-[0.14em] text-[#493C32] uppercase transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#E9DFD0] active:scale-[0.985]"
                     >
                       <span>Keep Photos</span>
                       <ArrowRight className="h-4 w-4" />
@@ -373,7 +373,7 @@ export default function CameraScreen({
                     type="button"
                     disabled={cameraStatus !== 'ready' || isCapturing}
                     onClick={handleStartSequence}
-                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#252321] bg-[#252321] px-8 py-3.5 text-xs font-medium tracking-[0.18em] text-[#F4EFE5] uppercase shadow-sm transition-all hover:bg-[#493C32] hover:border-[#493C32] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#252321] bg-[#252321] px-8 py-3.5 text-xs font-medium tracking-[0.18em] text-[#F4EFE5] uppercase shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#493C32] hover:border-[#493C32] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto"
                   >
                     <Camera className="h-4 w-4" />
                     <span>

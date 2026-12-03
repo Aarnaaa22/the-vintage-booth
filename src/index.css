@@ -147,12 +147,28 @@
   animation: stripReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes screenEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-screen-enter {
+  animation: screenEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shutter-flash,
   .animate-countdown-step,
   .animate-photo-reveal,
   .animate-strip-settle,
-  .animate-strip-reveal {
+  .animate-strip-reveal,
+  .animate-screen-enter {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

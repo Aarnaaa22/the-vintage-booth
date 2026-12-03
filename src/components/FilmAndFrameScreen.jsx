@@ -168,7 +168,7 @@ export default function FilmAndFrameScreen({
               <h2 className="mb-2.5 font-mono text-[11px] font-medium tracking-[0.18em] text-[#493C32] uppercase">
                 1. Film Tone
               </h2>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                 {FILM_STYLES.map((film) => {
                   const active = selectedFilm.id === film.id;
                   return (
@@ -177,7 +177,7 @@ export default function FilmAndFrameScreen({
                       type="button"
                       onClick={() => onSelectFilm(film)}
                       aria-pressed={active}
-                      className={`relative cursor-pointer rounded-sm border p-2 text-left transition-all duration-300 ease-out ${
+                      className={`relative cursor-pointer rounded-sm border p-1.5 text-left transition-all duration-200 ease-out active:scale-[0.985] sm:p-2 ${
                         active
                           ? 'border-[#252321] bg-[#FAF7F1] shadow-sm ring-1 ring-[#252321]/20'
                           : 'border-[#D6C2A8] bg-[#E9DFD0]/45 hover:-translate-y-0.5 hover:border-[#A58B70] hover:bg-[#FAF7F1]'
@@ -198,10 +198,10 @@ export default function FilmAndFrameScreen({
                           </span>
                         )}
                       </div>
-                      <div className="font-serif text-base leading-tight font-medium text-[#252321]">
+                      <div className="font-serif text-sm leading-tight font-medium text-[#252321] sm:text-base">
                         {film.name}
                       </div>
-                      <div className="mt-0.5 text-[11px] leading-snug text-[#A58B70]">
+                      <div className="mt-0.5 text-[10px] leading-snug text-[#A58B70] sm:text-[11px]">
                         {film.subtitle}
                       </div>
                     </button>
@@ -224,7 +224,7 @@ export default function FilmAndFrameScreen({
                       type="button"
                       onClick={() => onSelectFrame(frame)}
                       aria-pressed={active}
-                      className={`relative cursor-pointer rounded-sm border p-2.5 text-left transition-all duration-300 ease-out ${
+                      className={`relative cursor-pointer rounded-sm border p-2.5 text-left transition-all duration-200 ease-out active:scale-[0.985] ${
                         active
                           ? 'border-[#252321] bg-[#FAF7F1] shadow-sm ring-1 ring-[#252321]/20'
                           : 'border-[#D6C2A8] bg-[#F4EFE5]/80 hover:-translate-y-0.5 hover:border-[#A58B70] hover:bg-[#FAF7F1]'
@@ -268,7 +268,7 @@ export default function FilmAndFrameScreen({
                   type="button"
                   disabled={!hasPhotos}
                   onClick={handleContinue}
-                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#252321] bg-[#252321] px-7 py-3.5 text-xs font-medium tracking-[0.16em] text-[#F4EFE5] uppercase shadow-sm transition-colors duration-200 hover:bg-[#493C32] hover:border-[#493C32] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#252321] bg-[#252321] px-7 py-3.5 text-xs font-medium tracking-[0.16em] text-[#F4EFE5] uppercase shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#493C32] hover:border-[#493C32] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
                 >
                   <span>Continue to Final Strip</span>
                   <ArrowRight className="h-4 w-4" />
@@ -277,7 +277,7 @@ export default function FilmAndFrameScreen({
                 <button
                   type="button"
                   onClick={onBack}
-                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D6C2A8] bg-[#E9DFD0]/55 px-6 py-3.5 text-xs font-medium tracking-[0.14em] text-[#493C32] uppercase transition-colors duration-200 hover:border-[#A58B70] hover:bg-[#E9DFD0]"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D6C2A8] bg-[#E9DFD0]/55 px-6 py-3.5 text-xs font-medium tracking-[0.14em] text-[#493C32] uppercase transition-all duration-200 hover:-translate-y-0.5 hover:border-[#A58B70] hover:bg-[#E9DFD0] active:scale-[0.985]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back</span>

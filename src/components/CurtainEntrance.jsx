@@ -73,7 +73,7 @@ export default function CurtainEntrance({ onEntered }) {
         <button
           type="button"
           onClick={handleEnter}
-          className="group relative flex w-full cursor-pointer flex-col items-center rounded-sm border border-[#A58B70]/70 bg-[#F4EFE5]/95 px-7 py-11 text-center shadow-[0_28px_60px_-18px_rgba(18,14,11,0.75)] backdrop-blur-xs transition-transform duration-300 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#D6C2A8] sm:px-8 sm:py-12"
+          className="group relative flex w-full cursor-pointer flex-col items-center rounded-sm border border-[#A58B70]/75 bg-[#F4EFE5]/96 px-7 py-11 text-center shadow-[0_30px_64px_-18px_rgba(18,14,11,0.78)] backdrop-blur-xs transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-[#D6C2A8] sm:px-9 sm:py-12"
         >
           {/* Delicate corner marks */}
           <span
@@ -109,7 +109,7 @@ export default function CurtainEntrance({ onEntered }) {
             Step behind the curtain for a moment worth keeping.
           </p>
 
-          <span className="mt-8 inline-flex items-center gap-2 rounded-full border border-[#252321] bg-[#252321] px-7 py-3 text-xs font-medium tracking-[0.18em] text-[#F4EFE5] uppercase transition-colors duration-200 group-hover:bg-[#493C32] group-hover:border-[#493C32]">
+          <span className="mt-8 inline-flex items-center gap-2 rounded-full border border-[#252321] bg-[#252321] px-8 py-3.5 text-xs font-medium tracking-[0.18em] text-[#F4EFE5] uppercase shadow-xs transition-all duration-200 group-hover:bg-[#493C32] group-hover:border-[#493C32] group-active:scale-[0.985]">
             Enter the Booth
           </span>
         </button>
@@ -117,12 +117,12 @@ export default function CurtainEntrance({ onEntered }) {
 
       {/* Subtle creator credit near bottom of landing screen */}
       <p
-        className={`pointer-events-none absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap font-serif text-xs italic tracking-[0.06em] text-[#D6C2A8]/85 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap font-serif text-[13px] tracking-[0.04em] text-[#E9DFD0]/95 drop-shadow-xs transition-opacity duration-300 ${
           isOpening ? 'opacity-0' : 'opacity-100'
         }`}
       >
-        <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
-        <span>Aarna Chopdekar</span>
+        <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+        <span className="font-bold">Aarna Chopdekar</span>
       </p>
     </div>
   );
