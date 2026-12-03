@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #F4EFE5;
+  --color-cream: #E9DFD0;
+  --color-beige: #D6C2A8;
+  --color-muted-brown: #A58B70;
+  --color-espresso: #493C32;
+  --color-charcoal: #252321;
+
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F4EFE5;
+    color: #252321;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #F4EFE5;
+    color: #252321;
+    overflow-x: hidden;
+  }
+}
+
+/* Subtle analog film grain overlay across the paper surface */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Soft paper vignette for tactile warmth */
+.paper-vignette {
+  background-image: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(244, 239, 229, 0) 55%,
+    rgba(165, 139, 112, 0.12) 100%
+  );
+}
+
+/* Film sprocket pattern for Film Roll frame design */
+.film-sprockets {
+  background-image: radial-gradient(circle, #F4EFE5 3.5px, transparent 4px);
+  background-size: 14px 18px;
+  background-position: center;
+}
+
+@keyframes shutterFlash {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-shutter-flash {
+  animation: shutterFlash 480ms ease-out forwards;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-strip,
+  #printable-strip * {
+    visibility: visible;
+  }
+  #printable-strip {
+    position: fixed;
+    left: 50%;
+    top: 24px;
+    transform: translateX(-50%);
+    box-shadow: none !important;
+  }
+}
+
