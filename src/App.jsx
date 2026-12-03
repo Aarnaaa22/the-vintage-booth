@@ -69,7 +69,6 @@ export default function App() {
           selectedFrame={selectedFrame}
           selectedFilm={selectedFilm}
           onRetake={handleRetake}
-          onBackToFrames={() => setStage('customize')}
         />
       )}
     </div>

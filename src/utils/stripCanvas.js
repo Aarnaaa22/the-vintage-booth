@@ -425,10 +425,10 @@ export async function renderPhotoStripDataUrl({ photos, frame, film }) {
     footerLineY + 52,
   );
 
-  // Subtle creator credit with crisp vector star icon at the bottom of the strip
-  const creditY = footerLineY + 96;
+  // Subtle creator credit with crisp vector star icon & elegant serif typography
+  const creditY = footerLineY + 98;
   const creditText = 'Aarna Chopdekar';
-  ctx.font = '500 15px "IBM Plex Mono", monospace';
+  ctx.font = 'italic 500 20px "Cormorant Garamond", Georgia, serif';
   const textWidth = ctx.measureText(creditText).width;
   const starSize = 6;
   const starGap = 10;
@@ -436,11 +436,11 @@ export async function renderPhotoStripDataUrl({ photos, frame, film }) {
   const creditStartX = (stripWidth - totalCreditWidth) / 2;
 
   ctx.save();
-  ctx.globalAlpha = 0.78;
+  ctx.globalAlpha = 0.82;
   drawStarIcon(
     ctx,
     creditStartX + starSize,
-    creditY - 5,
+    creditY - 6,
     starSize,
     starSize * 0.45,
     frame.accentColor,
@@ -451,4 +451,19 @@ export async function renderPhotoStripDataUrl({ photos, frame, film }) {
   ctx.restore();
 
   return canvas.toDataURL('image/png');
+}
+
+/**
+ * Converts a PNG data URL into a Blob for reliable desktop and mobile browser downloads.
+ */
+export function dataUrlToBlob(dataUrl) {
+  const [header, base64] = dataUrl.split(',');
+  const mimeMatch = header.match(/:(.*?);/);
+  const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
 }

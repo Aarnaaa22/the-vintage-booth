@@ -1,6 +1,6 @@
-import { Download, RotateCcw } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { renderPhotoStripDataUrl } from '../utils/stripCanvas';
+import { Check, Download, RotateCcw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { dataUrlToBlob, renderPhotoStripDataUrl } from '../utils/stripCanvas';
 import PhotoStrip from './PhotoStrip';
 
 export default function FinalStripScreen({
@@ -8,10 +8,10 @@ export default function FinalStripScreen({
   selectedFrame,
   selectedFilm,
   onRetake,
-  onBackToFrames,
 }) {
   const [generatedStripUrl, setGeneratedStripUrl] = useState(null);
-  const [isExporting, setIsExporting] = useState(false);
+  const [saveState, setSaveState] = useState('idle'); // 'idle' | 'saving' | 'saved' | 'error'
+  const feedbackTimerRef = useRef(null);
 
   const isEight = photos.length > 4;
 
@@ -19,6 +19,7 @@ export default function FinalStripScreen({
   useEffect(() => {
     let cancelled = false;
     setGeneratedStripUrl(null);
+    setSaveState('idle');
 
     if (!Array.isArray(photos) || photos.length === 0) return undefined;
 
@@ -41,9 +42,23 @@ export default function FinalStripScreen({
     };
   }, [photos, selectedFrame, selectedFilm]);
 
-  const handleDownload = async () => {
-    if (isExporting) return;
-    setIsExporting(true);
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) {
+        clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleSavePhoto = async () => {
+    if (saveState === 'saving') return;
+
+    if (feedbackTimerRef.current) {
+      clearTimeout(feedbackTimerRef.current);
+    }
+
+    setSaveState('saving');
+
     try {
       const dataUrl =
         generatedStripUrl ||
@@ -53,41 +68,61 @@ export default function FinalStripScreen({
           film: selectedFilm,
         }));
 
+      const blob = dataUrlToBlob(dataUrl);
+      const objectUrl = URL.createObjectURL(blob);
+      const filename = `the-vintage-booth-${selectedFrame.id}-photos.png`;
+
       const link = document.createElement('a');
-      link.href = dataUrl;
-      link.download = `the-vintage-booth-${selectedFrame.id}-${photos.length}p.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } finally {
-      setIsExporting(false);
+      if (typeof link.download !== 'undefined') {
+        link.href = objectUrl;
+        link.download = filename;
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        window.open(objectUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      setTimeout(() => {
+        URL.revokeObjectURL(objectUrl);
+      }, 1500);
+
+      setSaveState('saved');
+      feedbackTimerRef.current = setTimeout(() => {
+        setSaveState('idle');
+      }, 3200);
+    } catch {
+      setSaveState('error');
     }
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10 sm:px-8">
-      <div className="w-full max-w-2xl text-center">
+    <main className="flex min-h-screen flex-col items-center justify-center px-5 py-12 sm:px-8 sm:py-16">
+      <div className="flex w-full max-w-xl flex-col items-center text-center">
         <span className="font-mono text-[10px] tracking-[0.26em] text-[#A58B70] uppercase">
-          Developed &amp; Ready
+          The Vintage Booth
         </span>
+
         <h1 className="mt-2 font-serif text-3xl font-medium text-[#252321] sm:text-4xl">
           Your Photo Strip
         </h1>
-        <p className="mt-2 font-serif text-base italic text-[#493C32]">
-          {selectedFrame.name} · {selectedFilm.name} · {photos.length} Photos
+
+        <p className="mt-1.5 font-serif text-base italic text-[#493C32]/85">
+          {selectedFrame.name} · {selectedFilm.name}
         </p>
 
-        {/* Completed Strip: exact Canvas-rendered output on screen */}
-        <div className="mt-8 flex justify-center">
+        {/* Generous breathing space & subtle physical printed-paper elevation */}
+        <div className="my-10 flex w-full justify-center py-2 sm:my-12">
           {generatedStripUrl ? (
             <img
               id="printable-strip"
               src={generatedStripUrl}
               alt={`${selectedFrame.name} ${photos.length}-photo vintage strip`}
-              className={`w-full shadow-[0_24px_50px_-20px_rgba(37,35,33,0.38)] transition-opacity duration-300 ${
+              className={`w-full rounded-[2px] shadow-[0_28px_60px_-20px_rgba(37,35,33,0.42),0_10px_22px_-12px_rgba(73,60,50,0.22)] transition-opacity duration-300 ${
                 isEight
-                  ? 'max-w-[262px] sm:max-w-[280px]'
-                  : 'max-w-[288px] sm:max-w-[308px]'
+                  ? 'max-w-[264px] sm:max-w-[284px]'
+                  : 'max-w-[292px] sm:max-w-[314px]'
               }`}
             />
           ) : (
@@ -99,37 +134,56 @@ export default function FinalStripScreen({
           )}
         </div>
 
-        {/* Simple Download & Retake Controls */}
-        <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        {/* Essential Actions Only: Save Photo & Retake */}
+        <div className="flex w-full max-w-xs flex-col items-center justify-center gap-3 sm:max-w-none sm:flex-row">
           <button
             type="button"
-            disabled={isExporting}
-            onClick={handleDownload}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#252321] bg-[#252321] px-7 py-3.5 text-xs font-medium tracking-[0.16em] text-[#F4EFE5] uppercase shadow-sm transition-colors hover:bg-[#493C32] hover:border-[#493C32] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            disabled={saveState === 'saving'}
+            onClick={handleSavePhoto}
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#252321] bg-[#252321] px-8 py-3.5 text-xs font-medium tracking-[0.16em] text-[#F4EFE5] uppercase shadow-sm transition-colors duration-200 hover:bg-[#493C32] hover:border-[#493C32] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
-            <Download className="h-4 w-4" />
+            {saveState === 'saved' ? (
+              <Check className="h-4 w-4" />
+            ) : (
+              <Download className="h-4 w-4" />
+            )}
             <span>
-              {isExporting ? 'Preparing Strip...' : 'Download Photo Strip'}
+              {saveState === 'saving'
+                ? 'Saving...'
+                : saveState === 'saved'
+                  ? 'Saved'
+                  : 'Save Photo'}
             </span>
           </button>
 
           <button
             type="button"
             onClick={onRetake}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D6C2A8] bg-[#E9DFD0]/65 px-7 py-3.5 text-xs font-medium tracking-[0.14em] text-[#493C32] uppercase transition-colors hover:border-[#A58B70] hover:bg-[#E9DFD0] sm:w-auto"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D6C2A8] bg-[#E9DFD0]/70 px-8 py-3.5 text-xs font-medium tracking-[0.16em] text-[#493C32] uppercase transition-colors duration-200 hover:border-[#A58B70] hover:bg-[#E9DFD0] sm:w-auto"
           >
             <RotateCcw className="h-4 w-4" />
-            <span>Retake Pictures</span>
+            <span>Retake</span>
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={onBackToFrames}
-          className="mt-5 cursor-pointer font-mono text-[11px] tracking-[0.16em] text-[#A58B70] uppercase underline underline-offset-4 transition-colors hover:text-[#493C32]"
-        >
-          Change Film or Frame
-        </button>
+        {/* Subtle Save Feedback / Error Notice */}
+        <div aria-live="polite" className="mt-4 min-h-5">
+          {saveState === 'saving' && (
+            <p className="font-mono text-[11px] tracking-[0.12em] text-[#A58B70]">
+              Preparing your photo strip...
+            </p>
+          )}
+          {saveState === 'saved' && (
+            <p className="font-mono text-[11px] tracking-[0.12em] text-[#493C32]">
+              Photo strip downloaded as PNG.
+            </p>
+          )}
+          {saveState === 'error' && (
+            <p className="font-mono text-[11px] tracking-[0.12em] text-[#493C32]">
+              Could not export your photo strip. Please try again.
+            </p>
+          )}
+        </div>
       </div>
     </main>
   );
