@@ -1,3 +1,5 @@
+import { Star } from 'lucide-react';
+
 /**
  * Reusable vintage photo strip renderer displaying the user's captured photos
  * vertically in capture order, styled with the selected film filter and frame.
@@ -167,23 +169,34 @@ export default function PhotoStrip({ photos, frame, film }) {
 
       {/* Bottom Studio & Date Stamp */}
       <div
-        className={`relative z-10 mt-4 flex items-center justify-between border-t pt-2.5 ${
+        className={`relative z-10 mt-4 border-t pt-2.5 ${
           frame.hasSprockets ? 'mx-3.5' : ''
         }`}
         style={{ borderColor: `${frame.accentColor}45` }}
       >
-        <span
-          className="font-serif text-base italic"
-          style={{ color: frame.textColor }}
-        >
-          The Vintage Booth
-        </span>
-        <span
-          className="font-mono text-[9px] tracking-[0.14em] uppercase"
+        <div className="flex items-center justify-between">
+          <span
+            className="font-serif text-base italic"
+            style={{ color: frame.textColor }}
+          >
+            The Vintage Booth
+          </span>
+          <span
+            className="font-mono text-[9px] tracking-[0.14em] uppercase"
+            style={{ color: frame.accentColor }}
+          >
+            {dateLabel}
+          </span>
+        </div>
+
+        {/* Subtle creator credit */}
+        <p
+          className="mt-2.5 flex items-center justify-center gap-1 font-mono text-[9px] tracking-[0.14em] opacity-75"
           style={{ color: frame.accentColor }}
         >
-          {dateLabel}
-        </span>
+          <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+          <span>Aarna Chopdekar</span>
+        </p>
       </div>
     </div>
   );
