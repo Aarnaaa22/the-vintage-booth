@@ -1,15 +1,23 @@
-export const PHOTO_COUNTS = [4, 8];
+export const TOTAL_SHOTS = 4;
 
-export const COLOR_MODES = [
+export const FILM_STYLES = [
   {
     id: 'color',
-    label: 'Color',
-    description: 'Warm daylight film tones',
+    name: 'Warm Color',
+    subtitle: 'Soft daylight analog',
+    cssFilter: 'contrast(1.04) saturate(0.92) sepia(0.12) brightness(1.02)',
   },
   {
     id: 'bw',
-    label: 'Black & White',
-    description: 'Classic silver gelatin monochrome',
+    name: 'Classic B&W',
+    subtitle: 'Silver gelatin monochrome',
+    cssFilter: 'grayscale(1) contrast(1.16) brightness(1.02)',
+  },
+  {
+    id: 'sepia',
+    name: 'Aged Sepia',
+    subtitle: 'Warm archival print',
+    cssFilter: 'sepia(0.48) contrast(1.06) saturate(0.86) brightness(1.01)',
   },
 ];
 
@@ -17,9 +25,7 @@ export const FRAME_DESIGNS = [
   {
     id: 'classic-white',
     name: 'Classic White',
-    subtitle: 'Archival Matte Border',
-    description: 'Crisp gallery-white margins with understated studio embossing.',
-    stageNote: 'Full border overlay ready for Stage 2 export',
+    subtitle: 'Archival Matte',
     stripBg: '#FAF7F1',
     stripBorder: '#D6C2A8',
     slotBg: '#E9DFD0',
@@ -32,9 +38,7 @@ export const FRAME_DESIGNS = [
   {
     id: 'warm-vintage',
     name: 'Warm Vintage',
-    subtitle: 'Aged Ivory Stock',
-    description: 'Soft cream paper grain with warm sepia margins and serif stamp.',
-    stageNote: 'Paper texture composite prepared for Stage 2',
+    subtitle: 'Aged Ivory',
     stripBg: '#EDE2CF',
     stripBorder: '#B99E7F',
     slotBg: '#DFD0B8',
@@ -47,9 +51,7 @@ export const FRAME_DESIGNS = [
   {
     id: 'midnight',
     name: 'Midnight',
-    subtitle: 'Darkroom Charcoal',
-    description: 'Deep charcoal paper stock with fine ivory typography.',
-    stageNote: 'High-contrast dark border ready for Stage 2',
+    subtitle: 'Charcoal Stock',
     stripBg: '#252321',
     stripBorder: '#493C32',
     slotBg: '#34302C',
@@ -62,9 +64,7 @@ export const FRAME_DESIGNS = [
   {
     id: 'film-roll',
     name: 'Film Roll',
-    subtitle: '35mm Perforated Strip',
-    description: 'Analog celluloid sprocket edges with numbered exposure marks.',
-    stageNote: '35mm edge-code template prepared for Stage 2',
+    subtitle: '35mm Sprockets',
     stripBg: '#2C2825',
     stripBorder: '#493C32',
     slotBg: '#3B3530',
@@ -77,9 +77,7 @@ export const FRAME_DESIGNS = [
   {
     id: 'scrapbook',
     name: 'Scrapbook',
-    subtitle: 'Keepsake Album Mount',
-    description: 'Textured album backing with classic photo-corner mounts.',
-    stageNote: 'Photo-corner layering prepared for Stage 2',
+    subtitle: 'Corner Mounts',
     stripBg: '#E6D8C3',
     stripBorder: '#A58B70',
     slotBg: '#D8C6AD',
@@ -92,9 +90,7 @@ export const FRAME_DESIGNS = [
   {
     id: 'retro-strip',
     name: 'Retro Strip',
-    subtitle: '1970s Booth Classic',
-    description: 'Double-ruled espresso border inspired by coin-operated booths.',
-    stageNote: 'Vintage booth stamp prepared for Stage 2',
+    subtitle: '1970s Double Rule',
     stripBg: '#F4EFE5',
     stripBorder: '#493C32',
     slotBg: '#E5DAC7',
@@ -105,4 +101,3 @@ export const FRAME_DESIGNS = [
     hasDoubleRule: true,
   },
 ];
-
