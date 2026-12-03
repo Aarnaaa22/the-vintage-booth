@@ -1,25 +1,39 @@
-import { Aperture } from 'lucide-react';
-import { useState } from 'react';
+import { Aperture, Star } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function CurtainEntrance({ onEntered }) {
   const [isOpening, setIsOpening] = useState(false);
+  const enterTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (enterTimerRef.current) {
+        clearTimeout(enterTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleEnter = () => {
     if (isOpening) return;
     setIsOpening(true);
-    setTimeout(() => {
+    enterTimerRef.current = setTimeout(() => {
       onEntered();
     }, 900);
   };
 
   return (
     <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#F4EFE5]">
-      {/* Warm booth interior glow revealed as the curtains part */}
+      {/* Warm booth interior revealed gradually as the curtains part */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-[#E9DFD0] via-[#F4EFE5] to-[#E9DFD0]"
+        className={`absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-[#E9DFD0] via-[#F4EFE5] to-[#E9DFD0] transition-all duration-[900ms] ease-out ${
+          isOpening ? 'scale-100 opacity-100' : 'scale-95 opacity-60'
+        }`}
       >
-        <div className="h-64 w-64 rounded-full bg-[#D6C2A8]/35 blur-3xl" />
+        <div className="h-72 w-72 rounded-full bg-[#D6C2A8]/40 blur-3xl" />
+        <div className="absolute flex h-24 w-24 items-center justify-center rounded-full border border-[#A58B70]/25 text-[#A58B70]/40">
+          <Aperture className="h-8 w-8 stroke-[1.2]" />
+        </div>
       </div>
 
       {/* Top Booth Curtain Rod / Valance */}
@@ -31,26 +45,26 @@ export default function CurtainEntrance({ onEntered }) {
       {/* Left Curtain */}
       <div
         aria-hidden="true"
-        className={`curtain-fabric absolute inset-y-0 left-0 z-20 w-1/2 border-r border-[#252321]/70 transition-transform duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+        className={`curtain-fabric curtain-panel absolute inset-y-0 left-0 z-20 w-1/2 border-r border-[#252321]/70 shadow-[12px_0_32px_rgba(18,14,11,0.45)] transition-transform duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
           isOpening ? '-translate-x-full' : 'translate-x-0'
         }`}
       >
-        <div className="absolute inset-y-0 right-0 w-3 bg-gradient-to-l from-[#1A1511]/60 to-transparent" />
+        <div className="absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[#1A1511]/65 to-transparent" />
       </div>
 
       {/* Right Curtain */}
       <div
         aria-hidden="true"
-        className={`curtain-fabric absolute inset-y-0 right-0 z-20 w-1/2 border-l border-[#252321]/70 transition-transform duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+        className={`curtain-fabric curtain-panel absolute inset-y-0 right-0 z-20 w-1/2 border-l border-[#252321]/70 shadow-[-12px_0_32px_rgba(18,14,11,0.45)] transition-transform duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
           isOpening ? 'translate-x-full' : 'translate-x-0'
         }`}
       >
-        <div className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-[#1A1511]/60 to-transparent" />
+        <div className="absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[#1A1511]/65 to-transparent" />
       </div>
 
       {/* Center Entrance Invitation */}
       <div
-        className={`relative z-30 mx-4 w-full max-w-md transition-all duration-500 ${
+        className={`relative z-30 mx-4 w-full max-w-md transition-all duration-500 ease-out ${
           isOpening
             ? 'pointer-events-none scale-95 opacity-0'
             : 'scale-100 opacity-100'
@@ -59,7 +73,7 @@ export default function CurtainEntrance({ onEntered }) {
         <button
           type="button"
           onClick={handleEnter}
-          className="group relative flex w-full cursor-pointer flex-col items-center rounded-sm border border-[#A58B70]/70 bg-[#F4EFE5]/95 px-8 py-12 text-center shadow-[0_28px_60px_-18px_rgba(18,14,11,0.75)] backdrop-blur-xs transition-transform duration-300 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#D6C2A8]"
+          className="group relative flex w-full cursor-pointer flex-col items-center rounded-sm border border-[#A58B70]/70 bg-[#F4EFE5]/95 px-7 py-11 text-center shadow-[0_28px_60px_-18px_rgba(18,14,11,0.75)] backdrop-blur-xs transition-transform duration-300 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#D6C2A8] sm:px-8 sm:py-12"
         >
           {/* Delicate corner marks */}
           <span
@@ -92,7 +106,7 @@ export default function CurtainEntrance({ onEntered }) {
           </h1>
 
           <p className="mt-3 max-w-xs font-serif text-lg italic leading-snug text-[#493C32]">
-            Step behind the curtain for four quiet moments.
+            Step behind the curtain for a moment worth keeping.
           </p>
 
           <span className="mt-8 inline-flex items-center gap-2 rounded-full border border-[#252321] bg-[#252321] px-7 py-3 text-xs font-medium tracking-[0.18em] text-[#F4EFE5] uppercase transition-colors duration-200 group-hover:bg-[#493C32] group-hover:border-[#493C32]">
@@ -100,7 +114,16 @@ export default function CurtainEntrance({ onEntered }) {
           </span>
         </button>
       </div>
+
+      {/* Subtle creator credit near bottom of landing screen */}
+      <p
+        className={`pointer-events-none absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap font-serif text-xs italic tracking-[0.06em] text-[#D6C2A8]/85 transition-opacity duration-300 ${
+          isOpening ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
+        <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+        <span>Aarna Chopdekar</span>
+      </p>
     </div>
   );
 }
-

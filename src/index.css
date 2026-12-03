@@ -75,8 +75,8 @@
   0% {
     opacity: 0;
   }
-  18% {
-    opacity: 0.96;
+  16% {
+    opacity: 0.72;
   }
   100% {
     opacity: 0;
@@ -84,7 +84,37 @@
 }
 
 .animate-shutter-flash {
-  animation: shutterFlash 440ms ease-out forwards;
+  animation: shutterFlash 280ms ease-out forwards;
+}
+
+@keyframes countdownStep {
+  0% {
+    opacity: 0.35;
+    transform: scale(1.16);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-countdown-step {
+  animation: countdownStep 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes photoReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-photo-reveal {
+  animation: photoReveal 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes stripSettle {
@@ -100,6 +130,37 @@
 
 .animate-strip-settle {
   animation: stripSettle 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes stripReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-strip-reveal {
+  animation: stripReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shutter-flash,
+  .animate-countdown-step,
+  .animate-photo-reveal,
+  .animate-strip-settle,
+  .animate-strip-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .curtain-panel {
+    transition-duration: 150ms !important;
+  }
 }
 
 @media print {

@@ -257,7 +257,7 @@ export default function CameraScreen({
                   <div
                     key={flashKey}
                     aria-hidden="true"
-                    className="animate-shutter-flash pointer-events-none absolute inset-0 z-20 bg-[#F4EFE5]"
+                    className="animate-shutter-flash pointer-events-none absolute inset-0 z-20 bg-[#FAF7F1]"
                   />
                 )}
 
@@ -265,7 +265,10 @@ export default function CameraScreen({
                 {isCapturing && countdown !== null && (
                   <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#252321]/20">
                     <div className="flex h-24 w-24 items-center justify-center rounded-full border border-[#F4EFE5]/70 bg-[#252321]/65 backdrop-blur-xs sm:h-28 sm:w-28">
-                      <span className="font-serif text-5xl font-medium text-[#F4EFE5] sm:text-6xl">
+                      <span
+                        key={`${capturedPhotos.length}-${countdown}`}
+                        className="animate-countdown-step font-serif text-5xl font-medium text-[#F4EFE5] sm:text-6xl"
+                      >
                         {countdown > 0 ? countdown : '•'}
                       </span>
                     </div>
@@ -425,7 +428,7 @@ export default function CameraScreen({
                         <img
                           src={photoSrc}
                           alt={`Captured pose ${index + 1}`}
-                          className="h-full w-full object-cover"
+                          className="animate-photo-reveal h-full w-full object-cover"
                         />
                       ) : (
                         <div className="flex h-full w-full flex-col items-center justify-center">

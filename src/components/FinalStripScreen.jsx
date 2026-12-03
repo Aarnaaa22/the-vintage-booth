@@ -112,8 +112,8 @@ export default function FinalStripScreen({
           {selectedFrame.name} · {selectedFilm.name}
         </p>
 
-        {/* Generous breathing space & subtle physical printed-paper elevation */}
-        <div className="my-10 flex w-full justify-center py-2 sm:my-12">
+        {/* Generous breathing space & subtle physical printed-paper reveal */}
+        <div className="animate-strip-reveal my-10 flex w-full justify-center py-2 sm:my-12">
           {generatedStripUrl ? (
             <img
               id="printable-strip"

@@ -1,5 +1,18 @@
-node_modules
-dist
+# Dependencies & build outputs
+node_modules/
+dist/
+dist-ssr/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Vercel & editor artifacts
+.vercel
 .DS_Store
 *.local
-
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
