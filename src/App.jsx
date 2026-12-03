@@ -36,7 +36,10 @@ export default function App() {
       )}
 
       {stage === 'camera' && (
-        <CameraScreen onCaptureComplete={handleCaptureComplete} />
+        <CameraScreen
+          initialPhotos={capturedPhotos}
+          onCaptureComplete={handleCaptureComplete}
+        />
       )}
 
       {stage === 'customize' && (
@@ -47,7 +50,7 @@ export default function App() {
           selectedFrame={selectedFrame}
           onSelectFrame={setSelectedFrame}
           onConfirm={() => setStage('result')}
-          onRetake={handleRetake}
+          onBack={() => setStage('camera')}
         />
       )}
 

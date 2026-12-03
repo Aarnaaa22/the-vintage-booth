@@ -1,8 +1,8 @@
-import { Camera, RefreshCw } from 'lucide-react';
+import { ArrowRight, Camera, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TOTAL_SHOTS } from '../data/frames';
 
-export default function CameraScreen({ onCaptureComplete }) {
+export default function CameraScreen({ initialPhotos = [], onCaptureComplete }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const captureCanvasRef = useRef(null);
@@ -12,7 +12,7 @@ export default function CameraScreen({ onCaptureComplete }) {
   const [isCapturing, setIsCapturing] = useState(false);
   const [countdown, setCountdown] = useState(null);
   const [flashKey, setFlashKey] = useState(0);
-  const [capturedPhotos, setCapturedPhotos] = useState([]);
+  const [capturedPhotos, setCapturedPhotos] = useState(initialPhotos);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -262,24 +262,44 @@ export default function CameraScreen({ onCaptureComplete }) {
                     ? capturedPhotos.length >= TOTAL_SHOTS
                       ? 'Developing your shots...'
                       : '4 poses · 3-second countdown each'
-                    : cameraStatus === 'ready'
-                      ? 'Ready when you are'
-                      : 'Waiting for webcam'}
+                    : capturedPhotos.length === TOTAL_SHOTS
+                      ? '4 photos saved · Keep or retake'
+                      : cameraStatus === 'ready'
+                        ? 'Ready when you are'
+                        : 'Waiting for webcam'}
                 </p>
 
-                <button
-                  type="button"
-                  disabled={cameraStatus !== 'ready' || isCapturing}
-                  onClick={handleStartSequence}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#252321] bg-[#252321] px-8 py-3.5 text-xs font-medium tracking-[0.18em] text-[#F4EFE5] uppercase shadow-sm transition-all hover:bg-[#493C32] hover:border-[#493C32] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-                >
-                  <Camera className="h-4 w-4" />
-                  <span>
-                    {isCapturing
-                      ? `Capturing (${capturedPhotos.length}/${TOTAL_SHOTS})`
-                      : 'Take Photos'}
-                  </span>
-                </button>
+                <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+                  {!isCapturing && capturedPhotos.length === TOTAL_SHOTS && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stopCamera();
+                        onCaptureComplete(capturedPhotos);
+                      }}
+                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#493C32] bg-[#F4EFE5] px-6 py-3.5 text-xs font-medium tracking-[0.14em] text-[#493C32] uppercase transition-colors hover:bg-[#E9DFD0]"
+                    >
+                      <span>Keep Photos</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={cameraStatus !== 'ready' || isCapturing}
+                    onClick={handleStartSequence}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#252321] bg-[#252321] px-8 py-3.5 text-xs font-medium tracking-[0.18em] text-[#F4EFE5] uppercase shadow-sm transition-all hover:bg-[#493C32] hover:border-[#493C32] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                  >
+                    <Camera className="h-4 w-4" />
+                    <span>
+                      {isCapturing
+                        ? `Capturing (${capturedPhotos.length}/${TOTAL_SHOTS})`
+                        : capturedPhotos.length === TOTAL_SHOTS
+                          ? 'Retake Photos'
+                          : 'Take Photos'}
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
