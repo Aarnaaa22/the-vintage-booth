@@ -17,8 +17,17 @@ export default function App() {
   };
 
   const handleCaptureComplete = (photos) => {
+    if (!Array.isArray(photos) || photos.length === 0) return;
     setCapturedPhotos(photos);
     setStage('customize');
+  };
+
+  const handleConfirmSelection = () => {
+    if (capturedPhotos.length === 0) {
+      setStage('camera');
+      return;
+    }
+    setStage('result');
   };
 
   const handleRetake = () => {
@@ -42,19 +51,19 @@ export default function App() {
         />
       )}
 
-      {stage === 'customize' && (
+      {stage === 'customize' && capturedPhotos.length > 0 && (
         <FilmAndFrameScreen
           photos={capturedPhotos}
           selectedFilm={selectedFilm}
           onSelectFilm={setSelectedFilm}
           selectedFrame={selectedFrame}
           onSelectFrame={setSelectedFrame}
-          onConfirm={() => setStage('result')}
+          onConfirm={handleConfirmSelection}
           onBack={() => setStage('camera')}
         />
       )}
 
-      {stage === 'result' && (
+      {stage === 'result' && capturedPhotos.length > 0 && (
         <FinalStripScreen
           photos={capturedPhotos}
           selectedFrame={selectedFrame}

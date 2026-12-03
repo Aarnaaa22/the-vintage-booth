@@ -107,7 +107,7 @@ function FrameThumbnailPreview({ photos, frame, film }) {
 }
 
 export default function FilmAndFrameScreen({
-  photos,
+  photos = [],
   selectedFilm,
   onSelectFilm,
   selectedFrame,
@@ -115,7 +115,13 @@ export default function FilmAndFrameScreen({
   onConfirm,
   onBack,
 }) {
-  const samplePhoto = photos[0];
+  const hasPhotos = Array.isArray(photos) && photos.length > 0;
+  const samplePhoto = hasPhotos ? photos[0] : null;
+
+  const handleContinue = () => {
+    if (!hasPhotos) return;
+    onConfirm();
+  };
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-4 py-8 sm:px-8 sm:py-10">
@@ -133,11 +139,16 @@ export default function FilmAndFrameScreen({
         <div className="grid items-start gap-8 lg:grid-cols-12">
           {/* Left: Full Live Strip Preview with Captured Photos */}
           <div className="flex flex-col items-center justify-center rounded-sm border border-[#D6C2A8] bg-[#E9DFD0]/55 px-5 py-7 shadow-inner lg:col-span-5">
-            <PhotoStrip
-              photos={photos}
-              frame={selectedFrame}
-              film={selectedFilm}
-            />
+            <div
+              key={`${selectedFrame.id}-${selectedFilm.id}`}
+              className="animate-strip-settle flex w-full justify-center"
+            >
+              <PhotoStrip
+                photos={photos}
+                frame={selectedFrame}
+                film={selectedFilm}
+              />
+            </div>
           </div>
 
           {/* Right: Compact Film & Frame Style Picker */}
@@ -166,10 +177,10 @@ export default function FilmAndFrameScreen({
                       type="button"
                       onClick={() => onSelectFilm(film)}
                       aria-pressed={active}
-                      className={`relative cursor-pointer rounded-sm border p-2 text-left transition-all ${
+                      className={`relative cursor-pointer rounded-sm border p-2 text-left transition-all duration-300 ease-out ${
                         active
                           ? 'border-[#252321] bg-[#FAF7F1] shadow-sm ring-1 ring-[#252321]/20'
-                          : 'border-[#D6C2A8] bg-[#E9DFD0]/45 hover:border-[#A58B70] hover:bg-[#FAF7F1]'
+                          : 'border-[#D6C2A8] bg-[#E9DFD0]/45 hover:-translate-y-0.5 hover:border-[#A58B70] hover:bg-[#FAF7F1]'
                       }`}
                     >
                       <div className="relative mb-2 aspect-[4/3] w-full overflow-hidden border border-[#D6C2A8] bg-[#252321]">
@@ -213,10 +224,10 @@ export default function FilmAndFrameScreen({
                       type="button"
                       onClick={() => onSelectFrame(frame)}
                       aria-pressed={active}
-                      className={`relative cursor-pointer rounded-sm border p-2.5 text-left transition-all ${
+                      className={`relative cursor-pointer rounded-sm border p-2.5 text-left transition-all duration-300 ease-out ${
                         active
                           ? 'border-[#252321] bg-[#FAF7F1] shadow-sm ring-1 ring-[#252321]/20'
-                          : 'border-[#D6C2A8] bg-[#F4EFE5]/80 hover:border-[#A58B70] hover:bg-[#FAF7F1]'
+                          : 'border-[#D6C2A8] bg-[#F4EFE5]/80 hover:-translate-y-0.5 hover:border-[#A58B70] hover:bg-[#FAF7F1]'
                       }`}
                     >
                       {active && (
@@ -246,24 +257,32 @@ export default function FilmAndFrameScreen({
             </div>
 
             {/* Navigation Actions */}
-            <div className="flex flex-col gap-3 border-t border-[#D6C2A8] pt-5 sm:flex-row">
-              <button
-                type="button"
-                onClick={onConfirm}
-                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#252321] bg-[#252321] px-7 py-3.5 text-xs font-medium tracking-[0.16em] text-[#F4EFE5] uppercase shadow-sm transition-colors hover:bg-[#493C32] hover:border-[#493C32]"
-              >
-                <span>Continue to Final Strip</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
+            <div className="border-t border-[#D6C2A8] pt-5">
+              {!hasPhotos && (
+                <p className="mb-3 font-mono text-[11px] tracking-[0.12em] text-[#A58B70] uppercase">
+                  Capture your photos first before continuing to the final strip.
+                </p>
+              )}
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  disabled={!hasPhotos}
+                  onClick={handleContinue}
+                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#252321] bg-[#252321] px-7 py-3.5 text-xs font-medium tracking-[0.16em] text-[#F4EFE5] uppercase shadow-sm transition-colors duration-200 hover:bg-[#493C32] hover:border-[#493C32] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <span>Continue to Final Strip</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
 
-              <button
-                type="button"
-                onClick={onBack}
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D6C2A8] bg-[#E9DFD0]/55 px-6 py-3.5 text-xs font-medium tracking-[0.14em] text-[#493C32] uppercase transition-colors hover:border-[#A58B70] hover:bg-[#E9DFD0]"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                <span>Back</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D6C2A8] bg-[#E9DFD0]/55 px-6 py-3.5 text-xs font-medium tracking-[0.14em] text-[#493C32] uppercase transition-colors duration-200 hover:border-[#A58B70] hover:bg-[#E9DFD0]"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  <span>Back</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
