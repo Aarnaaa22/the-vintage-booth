@@ -1,4 +1,4 @@
-import { Download, RotateCcw } from 'lucide-react';
+import { Download, RotateCcw, Star } from 'lucide-react';
 import { useState } from 'react';
 import { renderPhotoStripDataUrl } from '../utils/stripCanvas';
 import PhotoStrip from './PhotoStrip';
@@ -84,6 +84,12 @@ export default function FinalStripScreen({
         >
           Change Film or Frame
         </button>
+
+        {/* Subtle creator credit */}
+        <p className="mt-10 flex items-center justify-center gap-1.5 font-mono text-[10px] tracking-[0.18em] text-[#A58B70]/80">
+          <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+          <span>Aarna Chopdekar</span>
+        </p>
       </div>
     </main>
   );

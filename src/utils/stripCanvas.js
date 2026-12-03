@@ -33,19 +33,16 @@ function drawCoverImage(ctx, img, x, y, width, height) {
 }
 
 export async function renderPhotoStripDataUrl({ photos, frame, film }) {
-  const isEight = photos.length > 4;
-  const columns = isEight ? 2 : 1;
-  const rows = Math.ceil(photos.length / columns);
+  const columns = 1;
+  const rows = photos.length;
 
-  const stripWidth = isEight ? 960 : 640;
+  const stripWidth = 640;
   const sidePadding = frame.hasSprockets ? 74 : 48;
-  const columnGap = 28;
   const topHeaderHeight = 88;
   const bottomFooterHeight = 114;
 
   const matPadding = frame.hasCornerMounts ? 12 : frame.matBg ? 8 : 0;
-  const outerSlotWidth =
-    (stripWidth - sidePadding * 2 - (columns - 1) * columnGap) / columns;
+  const outerSlotWidth = stripWidth - sidePadding * 2;
   const photoWidth = outerSlotWidth - matPadding * 2;
   const photoHeight = Math.round(photoWidth * 0.75); // Consistent 4:3 proportion
   const outerSlotHeight = photoHeight + matPadding * 2;
@@ -56,7 +53,7 @@ export async function renderPhotoStripDataUrl({ photos, frame, film }) {
   const stripHeight =
     topHeaderHeight +
     rows * (outerSlotHeight + filmCaptionHeight) +
-    (rows - 1) * rowGap +
+    Math.max(rows - 1, 0) * rowGap +
     bottomFooterHeight;
 
   const canvas = document.createElement('canvas');
@@ -146,12 +143,9 @@ export async function renderPhotoStripDataUrl({ photos, frame, film }) {
   const slotR = frame.slotRadius ? frame.slotRadius * 1.4 : 0;
 
   loadedImages.forEach((img, index) => {
-    const col = index % columns;
-    const row = Math.floor(index / columns);
-
-    const outerX = sidePadding + col * (outerSlotWidth + columnGap);
+    const outerX = sidePadding;
     const outerY =
-      topHeaderHeight + row * (outerSlotHeight + filmCaptionHeight + rowGap);
+      topHeaderHeight + index * (outerSlotHeight + filmCaptionHeight + rowGap);
 
     // Paper mat behind photo (Warm Vintage / Scrapbook)
     if (frame.matBg) {

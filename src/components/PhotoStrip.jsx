@@ -1,8 +1,8 @@
 /**
  * Reusable vintage photo strip renderer displaying the user's captured photos
- * styled with the selected film filter and archival frame design.
- * Supports both 4-photo single strips and 8-photo twin-column sheets without
- * ever overlapping decorative details onto the photographs.
+ * vertically in capture order, styled with the selected film filter and frame.
+ * Supports both 4-photo and 8-photo vertical strips with consistent proportions
+ * and zero decorative overlap on the photographs.
  */
 export default function PhotoStrip({ photos, frame, film }) {
   const isEight = photos.length > 4;
@@ -21,10 +21,15 @@ export default function PhotoStrip({ photos, frame, film }) {
         color: frame.textColor,
         borderRadius: `${frame.outerRadius}px`,
       }}
-      className={`relative mx-auto w-full border p-5 shadow-[0_24px_50px_-20px_rgba(37,35,33,0.38)] transition-all duration-300 sm:p-6 ${
-        isEight ? 'max-w-[440px]' : 'max-w-[288px] sm:max-w-[308px]'
+      className={`relative mx-auto w-full overflow-hidden border p-5 shadow-[0_24px_50px_-20px_rgba(37,35,33,0.38)] transition-all duration-300 sm:p-6 ${
+        isEight ? 'max-w-[262px] sm:max-w-[280px]' : 'max-w-[288px] sm:max-w-[308px]'
       }`}
     >
+      {/* Subtle paper-like grain across the strip card */}
+      <div
+        aria-hidden="true"
+        className="strip-paper-grain pointer-events-none absolute inset-0"
+      />
       {/* Scrapbook stitched border or Retro Strip inner rule (kept in outer margin) */}
       {frame.hasDashedStitch && (
         <div
@@ -86,11 +91,11 @@ export default function PhotoStrip({ photos, frame, film }) {
         <span>{film.name}</span>
       </div>
 
-      {/* Captured Photo Slots (1 col for 4 photos, 2 cols for 8 photos) */}
+      {/* Captured Photo Slots arranged vertically in exact capture order */}
       <div
-        className={`relative z-10 grid gap-3 ${
-          isEight ? 'grid-cols-2' : 'grid-cols-1'
-        } ${frame.hasSprockets ? 'px-3.5' : ''}`}
+        className={`relative z-10 grid grid-cols-1 gap-3 ${
+          frame.hasSprockets ? 'px-3.5' : ''
+        }`}
       >
         {photos.map((photoSrc, index) => (
           <div key={index} className="flex flex-col">
